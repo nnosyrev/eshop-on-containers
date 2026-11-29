@@ -21,6 +21,8 @@ final readonly class OrderRepository implements OrderRepositoryInterface
 
         $this->save($orderEntity);
 
+        $this->orderMapper->updateAggregateIdFromEntity($order, $orderEntity);
+
         return $order;
     }
 

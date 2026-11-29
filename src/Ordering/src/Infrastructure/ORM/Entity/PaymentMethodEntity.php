@@ -38,6 +38,13 @@ class PaymentMethodEntity
         return $this->id;
     }
 
+    public function setId(?int $id): static
+    {
+        $this->id = $id;
+
+        return $this;
+    }
+
     public function getAlias(): ?string
     {
         return $this->alias;

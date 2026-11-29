@@ -8,7 +8,7 @@ interface BuyerRepositoryInterface
 
     public function update(Buyer $buyer): Buyer;
 
-    public function find(string $buyerIdentityGuid): Buyer;
+    public function find(string $identityGuid): ?Buyer;
 
-    public function findById(int $id): Buyer;
+    public function findById(int $id): ?Buyer;
 }

@@ -6,12 +6,14 @@ use App\Domain\Aggregate\Order\Address;
 use App\Domain\Aggregate\Order\Order;
 use App\Domain\Aggregate\Order\OrderRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[AsMessageHandler]
 final readonly class CreateOrderCommandHandler
 {
     public function __construct(
-        private OrderRepositoryInterface $orderRepository
+        private OrderRepositoryInterface $orderRepository,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function __invoke(CreateOrderCommand $command): bool
@@ -24,6 +26,11 @@ final readonly class CreateOrderCommandHandler
         }
 
         $this->orderRepository->add($order);
+
+        // Domain events
+        foreach ($order->domainEvents as $domainEvent) {
+            $this->eventDispatcher->dispatch($domainEvent);
+        }
 
         return true;
     }

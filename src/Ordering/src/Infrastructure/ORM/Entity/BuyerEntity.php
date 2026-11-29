@@ -34,6 +34,13 @@ class BuyerEntity
         return $this->id;
     }
 
+    public function setId(?int $id): static
+    {
+        $this->id = $id;
+
+        return $this;
+    }
+
     public function getIdentityGuid(): ?string
     {
         return $this->identityGuid;
@@ -64,5 +71,12 @@ class BuyerEntity
     public function getPaymentMethods(): Collection
     {
         return $this->paymentMethods;
+    }
+
+    public function addPaymentMethod(PaymentMethodEntity $paymentMethodEntity): self
+    {
+        $this->paymentMethods->add($paymentMethodEntity);
+
+        return $this;
     }
 }

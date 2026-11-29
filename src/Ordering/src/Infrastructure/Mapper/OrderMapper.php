@@ -88,4 +88,13 @@ final readonly class OrderMapper
 
         return $order;
     }
+
+    public function updateAggregateIdFromEntity(Order $order, OrderEntity $orderEntity): Order
+    {
+        (new ReflectionClass(Order::class))
+            ->getProperty('id')
+            ->setValue($order, $orderEntity->getId());
+
+        return $order;
+    }
 }

@@ -5,14 +5,14 @@ namespace App\Domain\Aggregate\Buyer;
 use App\Domain\Aggregate\AbstractAggregate;
 use App\Domain\Aggregate\AggregateRootInterface;
 use App\Domain\DomainEvent\BuyerAndPaymentMethodVerifiedDomainEvent;
-use DateTime;
+use DateTimeImmutable;
 
 class Buyer extends AbstractAggregate implements AggregateRootInterface
 {
     /**
      * @var PaymentMethod[]
      */
-    private array $paymentMethods = [];
+    public private(set) array $paymentMethods = [];
 
     public function __construct(
         public readonly string $identityGuid,
@@ -25,20 +25,13 @@ class Buyer extends AbstractAggregate implements AggregateRootInterface
         string $cardNumber,
         string $securityNumber,
         string $cardHolderName,
-        DateTime $expiration,
+        DateTimeImmutable $expiration,
         int $orderId
     ): PaymentMethod {
         $payment = $this->findExistingPayment($cardTypeId, $cardNumber, $expiration);
 
         if (is_null($payment)) {
-            $payment = new PaymentMethod(
-                $cardTypeId,
-                $alias,
-                $cardNumber,
-                $securityNumber,
-                $cardHolderName,
-                $expiration
-            );
+            $payment = new PaymentMethod($cardTypeId, $alias, $cardNumber, $securityNumber, $cardHolderName, $expiration);
 
             $this->paymentMethods[] = $payment;
         }
@@ -48,7 +41,7 @@ class Buyer extends AbstractAggregate implements AggregateRootInterface
         return $payment;
     }
 
-    private function findExistingPayment(int $cardTypeId, string $cardNumber, DateTime $expiration): ?PaymentMethod
+    private function findExistingPayment(int $cardTypeId, string $cardNumber, DateTimeImmutable $expiration): ?PaymentMethod
     {
         foreach ($this->paymentMethods as $payment) {
             if ($payment->isEqualTo($cardTypeId, $cardNumber, $expiration)) {
