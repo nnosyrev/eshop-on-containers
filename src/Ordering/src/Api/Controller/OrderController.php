@@ -2,10 +2,9 @@
 
 namespace App\Api\Controller;
 
+use App\Api\Command\CancelOrderCommand;
 use App\Api\Command\CreateOrderCommand;
-use App\Api\Command\CreateOrderCommandHandler;
 use App\Api\Command\ShipOrderCommand;
-use App\Api\Command\ShipOrderCommandHandler;
 use App\Api\Query\OrderQueriesInterface;
 use App\Api\View\CardTypeView;
 use App\Api\View\OrderSummaryView;
@@ -113,4 +112,20 @@ final class OrderController extends AbstractController
 
         return new Response(status: 200);
     }
+
+    #[Route('/cancel', methods: ['PUT'], name: 'app_cancel_order')]
+    #[OA\RequestBody(
+        content: new Model(type: CancelOrderCommand::class)
+    )]
+    #[OA\Response(
+        response: 200,
+        description: 'The order was cancelled'
+    )]
+    public function cancelOrder(#[MapRequestPayload] CancelOrderCommand $cancelOrderCommand): Response
+    {
+        $this->commandBus->dispatch($cancelOrderCommand);
+
+        return new Response(status: 200);
+    }
+
 }
