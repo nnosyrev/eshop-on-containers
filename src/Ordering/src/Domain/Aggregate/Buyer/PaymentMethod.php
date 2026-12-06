@@ -17,7 +17,7 @@ class PaymentMethod extends AbstractAggregate
         public private(set) DateTimeImmutable $expiration,
     ) {
         if ($expiration->getTimestamp() < new DateTimeImmutable()->getTimestamp()) {
-            throw new OrderingDomainException('Error.');
+            throw new OrderingDomainException('The expiration date must be later than the current date.');
         }
     }
 

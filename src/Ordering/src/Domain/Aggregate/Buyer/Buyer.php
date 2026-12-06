@@ -5,6 +5,7 @@ namespace App\Domain\Aggregate\Buyer;
 use App\Domain\Aggregate\AbstractAggregate;
 use App\Domain\Aggregate\AggregateRootInterface;
 use App\Domain\DomainEvent\BuyerAndPaymentMethodVerifiedDomainEvent;
+use App\Domain\Exception\OrderingDomainException;
 use DateTimeImmutable;
 
 class Buyer extends AbstractAggregate implements AggregateRootInterface
@@ -14,10 +15,16 @@ class Buyer extends AbstractAggregate implements AggregateRootInterface
      */
     public private(set) array $paymentMethods = [];
 
-    public function __construct(
-        public readonly string $identityGuid,
-        public readonly string $name
-    ) {}
+    public function __construct(public readonly string $identityGuid, public readonly string $name)
+    {
+        if (trim($identityGuid) === '') {
+            throw new OrderingDomainException('Empty identity guid');
+        }
+
+        if (trim($name) === '') {
+            throw new OrderingDomainException('Empty name.');
+        }
+    }
 
     public function verifyOrAddPaymentMethod(
         int $cardTypeId,

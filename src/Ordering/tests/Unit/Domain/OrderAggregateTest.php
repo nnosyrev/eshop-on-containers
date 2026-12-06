@@ -7,6 +7,7 @@ use App\Domain\Aggregate\Order\Order;
 use App\Domain\Aggregate\Order\OrderItem;
 use App\Domain\DomainEvent\OrderStartedDomainEvent;
 use App\Domain\Exception\OrderingDomainException;
+use DateInterval;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -23,10 +24,10 @@ class OrderAggregateTest extends TestCase
         $units = 5;
 
         // Act
-        $fakeOrderItem = new OrderItem($productId, $productName, $unitPrice, $discount, $pictureUrl, $units);
+        $orderItem = new OrderItem($productId, $productName, $unitPrice, $discount, $pictureUrl, $units);
 
         // Assert
-        $this->assertNotNull($fakeOrderItem);
+        $this->assertNotNull($orderItem);
     }
 
     public function testInvalidNumberOfUnits(): void
@@ -110,7 +111,7 @@ class OrderAggregateTest extends TestCase
             cardNumber: '12',
             cardSecurityNumber: '123',
             cardHolderName: 'name',
-            cardExpiration: new DateTimeImmutable('now')
+            cardExpiration: new DateTimeImmutable()->add(new DateInterval('P1Y'))
         );
 
         // Act
@@ -132,7 +133,7 @@ class OrderAggregateTest extends TestCase
             cardNumber: '12',
             cardSecurityNumber: '123',
             cardHolderName: 'name',
-            cardExpiration: new DateTimeImmutable('now')
+            cardExpiration: new DateTimeImmutable()->add(new DateInterval('P1Y'))
         );
 
         // Assert
@@ -146,7 +147,7 @@ class OrderAggregateTest extends TestCase
         $cardNumber = '12';
         $cardSecurityNumber = '123';
         $cardHolderName = 'FakeName';
-        $cardExpiration = new DateTimeImmutable();
+        $cardExpiration = new DateTimeImmutable()->add(new DateInterval('P1Y'));
 
         // Act
         $order = new Order("1", "fakeName", new Address('street', 'city', 'state', 'country', 'zipCode'), $cardTypeId, $cardNumber, $cardSecurityNumber, $cardHolderName, $cardExpiration);
@@ -167,7 +168,7 @@ class OrderAggregateTest extends TestCase
             cardNumber: '12',
             cardSecurityNumber: '123',
             cardHolderName: 'name',
-            cardExpiration: new DateTimeImmutable('now')
+            cardExpiration: new DateTimeImmutable()->add(new DateInterval('P1Y'))
         );
 
         $order->clearDomainEvents();
