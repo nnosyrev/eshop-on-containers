@@ -3,8 +3,8 @@
 namespace App\Domain\Aggregate\Buyer;
 
 use App\Domain\Aggregate\AbstractAggregate;
+use App\Domain\Exception\OrderingDomainException;
 use DateTimeImmutable;
-use Exception;
 
 class PaymentMethod extends AbstractAggregate
 {
@@ -17,7 +17,7 @@ class PaymentMethod extends AbstractAggregate
         public private(set) DateTimeImmutable $expiration,
     ) {
         if ($expiration->getTimestamp() < new DateTimeImmutable()->getTimestamp()) {
-            throw new Exception('Error.');
+            throw new OrderingDomainException('Error.');
         }
     }
 

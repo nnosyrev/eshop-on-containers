@@ -3,7 +3,7 @@
 namespace App\Domain\Aggregate\Order;
 
 use App\Domain\Aggregate\AbstractAggregate;
-use Exception;
+use App\Domain\Exception\OrderingDomainException;
 
 class OrderItem extends AbstractAggregate
 {
@@ -17,18 +17,18 @@ class OrderItem extends AbstractAggregate
         public private(set) int $units = 1
     ) {
         if ($units <= 0) {
-            throw new Exception('Invalid number of units');
+            throw new OrderingDomainException('Invalid number of units');
         }
 
         if (($unitPrice * $units) < $discount) {
-            throw new Exception('The total of order item is lower than applied discount');
+            throw new OrderingDomainException('The total of order item is lower than applied discount');
         }
     }
 
     public function setDiscount(float $discount): void
     {
         if ($discount < 0) {
-            throw new Exception('Discount is not valid');
+            throw new OrderingDomainException('Discount is not valid');
         }
 
         $this->discount = $discount;
@@ -37,7 +37,7 @@ class OrderItem extends AbstractAggregate
     public function addUnits(int $units): void
     {
         if ($units < 0) {
-            throw new Exception('Invalid units');
+            throw new OrderingDomainException('Invalid units');
         }
 
         $this->units += $units;

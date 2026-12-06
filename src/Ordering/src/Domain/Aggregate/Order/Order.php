@@ -10,8 +10,8 @@ use App\Domain\DomainEvent\OrderStartedDomainEvent;
 use App\Domain\DomainEvent\OrderStatusChangedToAwaitingValidationDomainEvent;
 use App\Domain\DomainEvent\OrderStatusChangedToPaidDomainEvent;
 use App\Domain\DomainEvent\OrderStatusChangedToStockConfirmedDomainEvent;
+use App\Domain\Exception\OrderingDomainException;
 use DateTimeImmutable;
-use Exception;
 
 class Order extends AbstractAggregate implements AggregateRootInterface
 {
@@ -127,8 +127,20 @@ class Order extends AbstractAggregate implements AggregateRootInterface
         $this->addDomainEvent(new OrderCancelledDomainEvent($this));
     }
 
+    // TODO: have to be decimal
+    public function getTotal(): float
+    {
+        $total = 0;
+
+        foreach ($this->orderItems as $orderItem) {
+            $total += $orderItem->units * $orderItem->unitPrice;
+        }
+
+        return $total;
+    }
+
     private function statusChangeException(OrderStatus $orderStatusToChange): void
     {
-        throw new Exception(\sprintf('Is not possible to change the order status from %s to %s.', $this->orderStatus->value, $orderStatusToChange->value));
+        throw new OrderingDomainException(\sprintf('Is not possible to change the order status from %s to %s.', $this->orderStatus->value, $orderStatusToChange->value));
     }
 }
