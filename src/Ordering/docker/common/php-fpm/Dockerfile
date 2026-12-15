@@ -57,6 +57,7 @@ FROM php:8.5-fpm AS production
 # Install only runtime libraries needed in production
 # libfcgi-bin and procps are required for the php-fpm-healthcheck script
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    supervisor \
     libpq-dev \
     libicu-dev \
     libzip-dev \
@@ -165,6 +166,10 @@ WORKDIR /var/www
 # Copy the entrypoint script
 COPY ./docker/development/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+COPY ./docker/development/php-fpm/messenger-worker.conf /etc/supervisor/conf.d/messenger-worker.conf
+COPY ./docker/development/php-fpm/supervisord.conf /etc/supervisor/supervisord.conf
+RUN chown -R www:www /var/log/supervisor
 
 # Switch back to the non-privileged user to run the application
 USER www-data

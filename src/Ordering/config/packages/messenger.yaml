@@ -21,8 +21,14 @@ framework:
         transports:
             # https://symfony.com/doc/current/messenger.html#transport-configuration
             # failed: 'doctrine://default?queue_name=failed'
+            #async: '%env(MESSENGER_TRANSPORT_DSN)%'
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                # NOTE: Transactional Outbox
+                # Symfony creates an "async.outbox" transport with this
+                # DSN to store the messages before forwarding them
+                outbox: 'doctrine://default?queue_name=outbox'
             sync: 'sync://'
-            async: '%env(MESSENGER_TRANSPORT_DSN)%'
 
         routing:
             # Route your messages to the transports

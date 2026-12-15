@@ -10,5 +10,7 @@ echo "Clearing configurations..."
 #php artisan route:clear
 #php artisan view:clear
 
+supervisord
+
 # Run the default command (e.g., php-fpm or bash)
 exec "$@"
