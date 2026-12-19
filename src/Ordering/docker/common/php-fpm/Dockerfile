@@ -1,9 +1,10 @@
-# Stage 1: Build environment and Composer dependencies
-FROM php:8.5-fpm AS builder
+ARG DIGEST=sha256:e81fa4b7089f932d3e23969ce12ba0b562e0dd30043cbea8f4247fad895abbf2
 
-# Install system dependencies and PHP extensions required for Laravel + MySQL/PostgreSQL support
+# Stage 1: Build environment and Composer
+FROM php:8.5-fpm@${DIGEST} AS builder
+
+# Install system dependencies and PHP extensions required for Symfony + MySQL/PostgreSQL support
 # Some dependencies are required for PHP extensions only in the build stage
-# We don't need to install Node.js or build assets, as it was done in the Nginx image
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     unzip \
@@ -30,29 +31,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Set the working directory inside the container
 WORKDIR /var/www
 
-# Copy the entire Laravel application code into the container
-# -----------------------------------------------------------
-# In Laravel, the `composer install` command often triggers
-# scripts that need access to the entire application code.
-# For example, the `post-autoload-dump` event might execute
-# Artisan commands like `php artisan package:discover`. If the
-# application code (including the `artisan` file) is not
-# present, these commands will fail, leading to build errors.
-#
-# By copying the entire application code before running
-# `composer install`, we ensure that all necessary files are
-# available, allowing these scripts to run successfully.
-# In other cases, it would be possible to copy composer files
-# first, to leverage Docker's layer caching mechanism.
-# -----------------------------------------------------------
 COPY . /var/www
 
-# Install Composer and dependencies
+# Install Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 
 # Stage 2: Production environment
-FROM php:8.5-fpm AS production
+FROM php:8.5-fpm@${DIGEST} AS production
 
 # Install only runtime libraries needed in production
 # libfcgi-bin and procps are required for the php-fpm-healthcheck script
@@ -74,6 +60,10 @@ RUN curl -o /usr/local/bin/php-fpm-healthcheck \
 # Copy the initialization script
 COPY ./docker/production/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+COPY ./docker/production/supervisor/messenger-worker.conf /etc/supervisor/conf.d/messenger-worker.conf
+COPY ./docker/production/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+RUN chown -R www-data:www-data /var/log/supervisor
 
 
 # Copy PHP extensions and libraries from the builder stage
@@ -167,8 +157,6 @@ WORKDIR /var/www
 COPY ./docker/development/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-COPY ./docker/development/php-fpm/messenger-worker.conf /etc/supervisor/conf.d/messenger-worker.conf
-COPY ./docker/development/php-fpm/supervisord.conf /etc/supervisor/supervisord.conf
 RUN chown -R www:www /var/log/supervisor
 
 # Switch back to the non-privileged user to run the application

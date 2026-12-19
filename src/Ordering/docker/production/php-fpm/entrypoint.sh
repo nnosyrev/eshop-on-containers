@@ -3,20 +3,11 @@ set -e
 
 composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
 
-# TODO: !!!
+php bin/console doctrine:migrations:migrate --allow-no-migration --no-interaction
 
-# Run Laravel migrations
-# -----------------------------------------------------------
-# Ensure the database schema is up to date.
-# -----------------------------------------------------------
-#php artisan migrate --force
+php bin/console cache:clear
 
-# Clear and cache configurations
-# -----------------------------------------------------------
-# Improves performance by caching config and routes.
-# -----------------------------------------------------------
-#php artisan config:cache
-#php artisan route:cache
+supervisord
 
 # Run the default command
 exec "$@"

@@ -1,14 +1,9 @@
 #!/bin/sh
 set -e
 
-composer install
+composer install --no-interaction
 
-# Clear configurations to avoid caching issues in development
-echo "Clearing configurations..."
-# TODO: !!!
-#php artisan config:clear
-#php artisan route:clear
-#php artisan view:clear
+php bin/console cache:clear
 
 supervisord
 
